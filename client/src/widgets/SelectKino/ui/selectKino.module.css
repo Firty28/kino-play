@@ -1,0 +1,88 @@
+.wrapper {
+  width: 100vw;
+  max-width: 400px;
+}
+
+.wrapper > button {
+    display: block;
+    margin: 0 auto;
+
+    
+}.container {
+  background-color: #1e1e1e;
+  padding: 30px;
+  border-radius: 12px;
+  max-width: 400px;
+  width: 100%;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+  color: white;
+}
+
+.container h2 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+}
+
+.label {
+  color: #b3b3b3;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.input {
+  padding: 10px;
+  margin-bottom: 20px;
+  border-radius: 6px;
+  border: 1px solid #333;
+  background-color: #2a2a2a;
+  color: white;
+  outline: none;
+}
+
+.input:focus {
+  border-color: #6c63ff;
+}
+
+.button {
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  background-color: #6c63ff;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.button:hover {
+  background-color: #574fd8;
+}
+
+.list li:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.list li {
+  list-style: none;
+}
+
+.rutube {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  /* расстояние между картинкой и ссылкой */
+}
+
+.rutubeLogo {
+  width: 20px;
+  /* размер картинки */
+  height: 20px;
+}

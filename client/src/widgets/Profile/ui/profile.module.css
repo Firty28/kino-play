@@ -1,0 +1,51 @@
+.wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.placeholder {
+    width: 36px;
+    height: 36px;
+
+    border-radius: 50%;
+    background-color: #d1d5db;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-weight: bold;
+    color: #333;
+}
+
+.name {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.logo {
+    width: 16px;
+}
+
+.logout {
+    background-color: #444444;
+    padding: 5px 10px;
+}
+
+.logout img {
+    transform: translateY(1px);
+}
+
+@media (max-width: 500px) {
+    .name {
+        display: none;
+    }
+}

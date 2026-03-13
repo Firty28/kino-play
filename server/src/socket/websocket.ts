@@ -1,0 +1,85 @@
+import { WebSocket, WebSocketServer } from "ws"; 
+import { type Room, type WSMessage, WSMessageSchema } from "./types.ts"
+import { connectHost, connetViewe } from "./connect/connectUser.ts";
+import { updatePlayBackPlayer, updateTimePlayer } from "./player/playerStats.ts";
+import { handleChatMessage } from "./chat/chatMessage.ts";
+
+
+const clients: WebSocket[] = []
+export const rooms: Room = {}
+
+
+export function WebSockerInit(port: number) {
+    const wss = new WebSocketServer({ port, host: "0.0.0.0" });
+
+    wss.on('connection', (ws) => {
+        console.log("Client Connect");
+        
+        ws.on('message', (msg) => messageWS(msg, ws));
+        ws.on('close', (id) => closeConnectWS(ws))
+            
+    });
+
+}
+
+function messageWS(message: WebSocket.RawData, ws: WebSocket) {
+
+    const parse = WSMessageSchema.safeParse(JSON.parse(message.toString()))
+
+    if (parse.success) {
+        let result
+        const data = parse.data
+        switch (data.type) {
+            case "CREATE_ROOM":
+                result = connectHost(data, ws)
+                if (result) {
+                    ws.send(JSON.stringify({
+                        type: "CREATE_ROOM",
+                        users: result.roomClient
+                    }))
+                }
+                break
+            case "CONNECT_ROOM":
+                result = connetViewe(data, ws)
+                if (result) {
+                    ws.send(JSON.stringify({
+                        type: "CONNECT_ROOM",
+                        users: result.roomClient
+                    }))
+                }
+                break
+            case "PLAYBACK_STATE":
+                updatePlayBackPlayer(data, ws)
+                break
+            case "TIMER_STATE":
+                updateTimePlayer(data, ws)
+                break
+            case "CHAT_MESSAGE":
+                handleChatMessage(data)
+                break
+        }
+    }
+}
+
+function closeConnectWS(ws: WebSocket) {
+    clients.splice(clients.indexOf(ws), 1)
+
+    Object.keys(rooms).forEach((roomId) => {
+        const id = Number(roomId)
+        const currentRoom = rooms[id]
+    
+        if (!currentRoom) return 
+
+        rooms[id] = currentRoom.filter(u => u.ws !== ws)
+
+        rooms[id].forEach(item => {
+            if (item.ws.readyState === WebSocket.OPEN) {
+                item.ws.send(JSON.stringify({
+                    type: "USER_LEFT",
+                    users: rooms[id]?.map(u => ({ userName: u.userName, userEmail: u.userEmail }))
+                }))
+            }
+        })
+    })
+}
+

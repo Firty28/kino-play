@@ -1,0 +1,122 @@
+.main {
+    width: 100%;
+    padding: 80px 10px 20px 10px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+
+}
+
+.text {
+    flex: 1;
+}
+
+.title {
+    font-size: 48px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    animation: textVisability 2s ease
+}
+
+@keyframes textVisability {
+    0% {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+.description {
+    font-size: 18px;
+    color: #acacac;
+    line-height: 1.6;
+    animation: textVisability 2s ease
+}
+
+.descriptionHome {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 60px;
+}
+
+.imageWrapper {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+
+.image {
+    width: 100%;
+    max-width: 500px;
+    height: auto;
+    animation: textVisability 2s ease;
+    border-radius: 10px;
+}
+
+.btn {
+    margin-top: 20px;
+    margin-right: 20px;
+    text-align: center;
+    animation: textVisability 2s ease
+}
+
+.btnConnect {
+    background-color: #6c63ff;
+}
+
+.buttonGroup {
+
+}
+
+/* 📱 адаптив */
+
+@media (max-width: 900px) {
+    .buttonGroup {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .btn {
+       margin-top: 10px;
+       margin-right: 0;
+    }
+
+    .descriptionHome {
+        flex-direction: column;
+        text-align: center;
+        gap: 10px;
+    }
+
+    .title {
+        font-size: 36px;
+    }
+
+    .imageWrapper {
+        margin-top: 40px;
+    }
+}
+
+@media (max-width: 500px) {
+    .main {
+        padding: 40px 10px 20px 10px;
+    }
+    .title {
+        font-size: 28px;
+    }
+
+    .description {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 320px) {
+    
+}

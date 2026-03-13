@@ -1,0 +1,85 @@
+import React, { useState } from "react";
+import styles from "./selectKino.module.css"
+import { createRoomApi } from "@/shared/api/Room/createRoom";
+import { useNavigate } from "react-router-dom";
+import { useRoomStore } from "@/shared/store/useRoomStore";
+import { getRutubeId } from "@/shared/lib";
+import rutubeLogo from "@/shared/assets/Icon_RUTUBE_dark_color.svg"
+
+
+interface IFilmData {
+    filmUrl: string
+}
+
+export const SelectKino = () => {
+
+
+    const RoomStore = useRoomStore( state => state )
+    const [filmData, setFilmData] = useState<IFilmData>({
+        filmUrl: ""
+    })
+    const navigate = useNavigate()
+
+    async function createRoom(e: React.MouseEvent<HTMLElement>) {
+        e.preventDefault()
+        const filmName = getRutubeId(filmData.filmUrl)
+        if (!filmName) {
+            return   
+        }
+
+        const responseRoomApi = await createRoomApi({ 
+            name: filmName,
+            filmUrl: filmData.filmUrl,
+            inviteCode: String(Math.trunc(Math.random() * 1_000_000)),
+            isPrivate: false
+         })
+         if (responseRoomApi?.status === 201) {
+            setFilmData({ filmUrl: ""})
+
+            RoomStore.setIdRoom(responseRoomApi.data.id)
+            RoomStore.setInviteCode(responseRoomApi.data.invite_code)
+            RoomStore.setFilmUrl(responseRoomApi.data.film_url)
+            RoomStore.setName(responseRoomApi.data.name)
+
+            navigate(`/room/${responseRoomApi.data.invite_code}`, { state: { role: "host" } })
+            console.log("Film created!", responseRoomApi);
+         } else {
+            console.log("Error film create", responseRoomApi);
+            
+         }
+
+
+
+    }
+
+    return (
+        <div className={styles.wrapper}>
+            
+            <div className={styles.container}>
+                <h2>Создать комнату</h2>
+
+                <form className={styles.form}>
+                    <div className={styles.text}>
+                        <ol className={styles.list}>
+                            <li >
+                                1. Найдите видео на
+                                <span className={styles.rutube}>
+                                    <img src={rutubeLogo} alt="" className={styles.rutubeLogo} />
+                                    <a href="https://rutube.ru/" target="_blank">RUTUBE</a>
+                                </span>
+                            </li>
+                            <li>2. Нажмите <b>"Поделиться"</b> и скопируйте ссылку</li>
+                            <li>3. Вставьте ссылку в поле ниже</li>
+                        </ol>
+                    </div>
+                    <label className={styles.label}>URL</label>
+                    <input className={styles.input} type="text" placeholder="Введите URL" onChange={(e) => setFilmData({ ...filmData, filmUrl: e.target.value })} value={filmData.filmUrl}/>
+
+                    <button className={styles.button} type="submit" onClick={(e) => createRoom(e)}>
+                        Создать
+                    </button>
+                </form>
+            </div>
+        </div>
+    );
+};

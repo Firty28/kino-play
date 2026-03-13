@@ -1,0 +1,49 @@
+.usersList {
+    display: flex;
+    width: 100%;
+    overflow-x: auto;
+    max-width: 400px;
+    position: relative;
+    z-index: 2;
+    gap: 8px;
+}
+
+.userItemWrapper {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.timer {
+    text-align: center;
+    color: rgb(160, 160, 160);
+}
+
+.userItem {
+    background-color: rgb(109, 109, 109);
+    display: block;
+    text-align: center;
+    align-content: center;
+    margin: 5px;
+    width: 50px;
+    aspect-ratio: 1/1;
+    border-radius: 50%;
+}
+
+
+@media (max-width: 900px) {
+    .usersList {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .userItem {
+        width: 35px;
+    }
+    .timer {
+        font-size: 14px;
+    }
+}
+
+ 
