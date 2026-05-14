@@ -7,14 +7,17 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { swaggerUi, swaggerSpec } from './swagger.ts';
 import cors from "cors"
 import { WebSockerInit } from './socket/websocket.ts';
+import { createServer } from 'http';
 
 export const db = drizzle(process.env.DB_URL!)
 
 const app = express();
+const server = createServer(app);
+
 console.log(process.env.PORT);
 
 const port = Number(process.env.PORT);
-WebSockerInit(8080)
+WebSockerInit(server)
 
 app.use(express.json())
 app.use(cors())
@@ -30,6 +33,6 @@ app.get("/", (req, res) => {
 })
 
 
-app.listen(port, '0.0.0.0', () => {
+server.listen(port, '0.0.0.0', () => {
     console.log(`Server start http://localhost:${port}`);
 });

@@ -3,14 +3,15 @@ import { type Room, type WSMessage, WSMessageSchema } from "./types.ts"
 import { connectHost, connetViewe } from "./connect/connectUser.ts";
 import { updatePlayBackPlayer, updateTimePlayer } from "./player/playerStats.ts";
 import { handleChatMessage } from "./chat/chatMessage.ts";
+import { Server } from "http";
 
 
 const clients: WebSocket[] = []
 export const rooms: Room = {}
 
 
-export function WebSockerInit(port: number) {
-    const wss = new WebSocketServer({ port, host: "0.0.0.0" });
+export function WebSockerInit(server: Server) {
+    const wss = new WebSocketServer({ server, path: "/ws" });
 
     wss.on('connection', (ws) => {
         console.log("Client Connect");

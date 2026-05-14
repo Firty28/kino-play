@@ -43,7 +43,7 @@ export const RoomPage = () => {
         const ws = new WebSocket(`${protocol}://${host}/ws`);
         setWebSocket(ws)
         
-        
+        console.log("BABABBA")
         
         const updateUsers = (incoming: { userName: string; userEmail: string }[]) => {
             setUsers(prev => {
@@ -135,7 +135,7 @@ export const RoomPage = () => {
 
     function copyURL() {
         setClickInviteStatus(true)
-        navigator.clipboard.writeText("http://localhost:5173/room/invite/" + inviteCode)
+        navigator.clipboard.writeText("http://localhost/room/invite/" + inviteCode)
 
         setTimeout(() => {
             setClickInviteStatus(false)
