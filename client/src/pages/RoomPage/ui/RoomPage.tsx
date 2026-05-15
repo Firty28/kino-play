@@ -135,7 +135,7 @@ export const RoomPage = () => {
 
     function copyURL() {
         setClickInviteStatus(true)
-        navigator.clipboard.writeText("http://localhost/room/invite/" + inviteCode)
+        navigator.clipboard.writeText(`${window.location.origin}/room/invite/` + inviteCode)
 
         setTimeout(() => {
             setClickInviteStatus(false)
