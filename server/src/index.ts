@@ -16,7 +16,7 @@ const server = createServer(app);
 
 console.log(process.env.PORT);
 
-const port = Number(process.env.PORT);
+const port = Number(process.env.PORT) || 3000;
 WebSockerInit(server)
 
 app.use(express.json())
