@@ -9,6 +9,10 @@ export class RoomController {
     // Создать комнату
     async create(req: Request, res: Response) {
         try {
+            if (!req.user) {
+                return res.status(403).json({ message: "User not auth" })
+            }
+
             const { invite_code, name, film_url, is_private } = req.body;
 
             if (!invite_code || !name || !film_url) {
@@ -23,10 +27,6 @@ export class RoomController {
                 film_url,
                 is_private,
             });
-
-            if (!req.user) {
-                return res.status(403).json({ message: "User not auth" })
-            }
 
             if (!room) {
                 return res.status(500).json({ message: "Failed to create room" })
@@ -74,14 +74,12 @@ export class RoomController {
             }
 
             const room = await roomService.getRoomById(id);
-
-            if (!room) {
-                return res.status(404).json({ message: 'Room not found' });
-            }
-
             res.json(room);
         } catch (error: any) {
             console.error('RoomController getById error:', error);
+            if (error.message === 'Room not found') {
+                return res.status(404).json({ message: error.message });
+            }
             res.status(500).json({
                 message: 'Failed to get room',
                 error: error.message

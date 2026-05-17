@@ -24,8 +24,14 @@ export function WebSockerInit(server: Server) {
 }
 
 function messageWS(message: WebSocket.RawData, ws: WebSocket) {
+    let parsed: unknown
+    try {
+        parsed = JSON.parse(message.toString())
+    } catch {
+        return
+    }
 
-    const parse = WSMessageSchema.safeParse(JSON.parse(message.toString()))
+    const parse = WSMessageSchema.safeParse(parsed)
 
     if (parse.success) {
         let result
@@ -72,6 +78,11 @@ function closeConnectWS(ws: WebSocket) {
         if (!currentRoom) return 
 
         rooms[id] = currentRoom.filter(u => u.ws !== ws)
+
+        if (rooms[id].length === 0) {
+            delete rooms[id]
+            return
+        }
 
         rooms[id].forEach(item => {
             if (item.ws.readyState === WebSocket.OPEN) {

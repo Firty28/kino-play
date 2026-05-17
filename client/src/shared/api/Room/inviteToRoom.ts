@@ -15,7 +15,7 @@ export async function inviteToRoom({ inviteCode }: InviteRoomAPI) {
 
         const result = await api.get(`/roomparticipant/invite/${inviteCode}`, {
             headers: {
-                Authorization: `Barer ${token}`
+                Authorization: `Bearer ${token}`
             }
         })
 

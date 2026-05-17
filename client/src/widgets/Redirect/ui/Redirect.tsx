@@ -22,16 +22,16 @@ export const Redirect = () => {
                 const respInvite = await inviteToRoom({ inviteCode: Number(id) })
                 if (respInvite?.status == 200) {
                     const respRoom = await getRoomById({ id: respInvite.data.roomId })
-                    if (respRoom?.data.length > 0) {
-                        store.setFilmUrl(respRoom?.data[0].film_url)   
-                        store.setIdRoom(respRoom?.data[0].id)   
-                        store.setName(respRoom?.data[0].name)   
-                        store.setInviteCode(respRoom?.data[0].invite_code)   
+                    if (respRoom?.data) {
+                        store.setFilmUrl(respRoom.data.film_url)
+                        store.setIdRoom(respRoom.data.id)
+                        store.setName(respRoom.data.name)
+                        store.setInviteCode(respRoom.data.invite_code)
 
                         navigate(`/room/${id}`, { state: { role: "viewer" } })
                     } else {
                         console.log("Нет такой комнаты");
-                        
+
                     }
                     
                 } else {

@@ -26,10 +26,10 @@ export function connectHost(userData: CreateRoomMessage, ws: WebSocket) {
 
 export function connetViewe(userData: ConnectRoomMessage, ws: WebSocket) {
     const currentRoom = room[userData.payload.idRoom]
-    const userIsAdded = currentRoom?.some(item => item.userName === userData.payload.name)
-    
+    const userIsAdded = currentRoom?.some(item => item.userEmail === userData.payload.email)
+
     if (userIsAdded) {
-        const user = currentRoom?.find(u => u.userName === userData.payload.name)!
+        const user = currentRoom?.find(u => u.userEmail === userData.payload.email)!
         user.ws = ws
     } else {
         currentRoom?.push({ userName: userData.payload.name, userEmail: userData.payload.email, ws })

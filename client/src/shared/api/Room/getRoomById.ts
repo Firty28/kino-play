@@ -15,7 +15,7 @@ export async function getRoomById({ id }: GetRoomAPI) {
 
         const result = await api.get(`/rooms/${id}`, {
             headers: {
-                Authorization: `Barer ${token}`
+                Authorization: `Bearer ${token}`
             }
         })
 

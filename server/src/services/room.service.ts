@@ -84,7 +84,7 @@ export class RoomService {
 
     async getRoomById(id: number) {
         try {
-            const room = await db.select().from(RoomsTable).where(eq(RoomsTable.id, id));
+            const [room] = await db.select().from(RoomsTable).where(eq(RoomsTable.id, id));
 
             if (!room) {
                 throw new Error("Room not found");

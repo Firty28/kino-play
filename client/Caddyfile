@@ -1,0 +1,16 @@
+kinoprosto.ru {
+    handle /api/* {
+        uri strip_prefix /api
+        reverse_proxy backend:3000
+    }
+
+    handle /ws {
+        reverse_proxy backend:3000
+    }
+
+    handle {
+        root * /dist
+        try_files {path} /index.html
+        file_server
+    }
+}

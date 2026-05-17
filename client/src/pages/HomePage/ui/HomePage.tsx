@@ -1,4 +1,4 @@
-import { Header } from "@/widgets/Header/inedx";
+import { Header } from "@/widgets/Header";
 import { Main } from "@/widgets/Main";
 import styles from "./homePage.module.css"
 

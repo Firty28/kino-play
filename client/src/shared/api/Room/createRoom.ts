@@ -20,7 +20,7 @@ export async function createRoomApi({ name, filmUrl, inviteCode, isPrivate = fal
             name, invite_code: inviteCode, film_url: filmUrl, is_private: isPrivate
         }, {
             headers: {
-                Authorization: `Barer ${token}`
+                Authorization: `Bearer ${token}`
             }
         })
 

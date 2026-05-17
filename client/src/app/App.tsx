@@ -42,9 +42,8 @@ export function App() {
     <div className="app">
       <Routes>
         <Route path='/' element={<HomePage />}/>
-        <Route path='/room/:id' element={<RoomPage />}/>
-
         <Route path='/room/invite/:id' element={<Redirect/>}/>
+        <Route path='/room/:id' element={<RoomPage />}/>
       </Routes>
     </div>
   )

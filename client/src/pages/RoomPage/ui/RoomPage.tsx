@@ -126,7 +126,7 @@ export const RoomPage = () => {
             ws.close()
         }
 
-    }, [userName, userEmail, idRoom, idRoom])
+    }, [userName, userEmail, idRoom])
 
     useEffect(() => {
         const list = chatListRef.current
