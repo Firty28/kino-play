@@ -6,7 +6,7 @@ import { api } from "../config";
 
 export async function loginUserApi(email: string, password: string) {
     try {
-        const result = await api.post<{message: string, token: string}>("/users/login", { email, password })
+        const result = await api.post<{message: string, token: string, refreshToken: string}>("/users/login", { email, password })
         return result
     } catch (error) {
         if (axios.isAxiosError(error)) {

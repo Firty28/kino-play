@@ -153,6 +153,8 @@ router.get("/:id", controller.getByIdUser)
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
+router.post("/refresh", controller.refresh)
+
 router.post("/registration", controller.create)
 
 /**

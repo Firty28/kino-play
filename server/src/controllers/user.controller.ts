@@ -6,6 +6,7 @@ import type { NewUserType } from "~/models/user.schema.ts";
 const userService = new UserService();
 
 export const SECRET_KEY = "HAWKJHDANVW"
+export const REFRESH_SECRET_KEY = "REFRESH_HAWKJHDANVW_SECRET"
 
 export interface IUserPayload {
     id: number,
@@ -14,17 +15,12 @@ export interface IUserPayload {
 }
 
 function generateAccessToken(id: number, email: string, name: string) {
+    const payload: IUserPayload = { id, email, name }
+    return jwt.sign(payload, SECRET_KEY, { expiresIn: "15m" })
+}
 
-    const payload: IUserPayload = {
-        id,
-        email,
-        name
-    }
-
-    return jwt.sign(payload, SECRET_KEY, {
-        expiresIn: "24h"
-    })
-
+function generateRefreshToken(id: number) {
+    return jwt.sign({ id }, REFRESH_SECRET_KEY, { expiresIn: "30d" })
 }
 
 export class UserController {
@@ -167,11 +163,29 @@ export class UserController {
 
 
             const token = generateAccessToken(user.id, user.email, user.name)
+            const refreshToken = generateRefreshToken(user.id)
 
-            return res.json({ message: "User login successfully" , token: token});
+            return res.json({ message: "User login successfully", token, refreshToken });
         } catch (error: any) {
             console.error("UserController login error:", error);
             res.status(500).json({ message: "Failed to login", error: error.message });
+        }
+    }
+
+    async refresh(req: Request, res: Response) {
+        try {
+            const { refreshToken } = req.body
+            if (!refreshToken) {
+                return res.status(401).json({ message: "Refresh token required" })
+            }
+
+            const payload = jwt.verify(refreshToken, REFRESH_SECRET_KEY) as { id: number }
+            const user = await userService.getUserById(payload.id)
+            const token = generateAccessToken(user.id, user.email, user.name)
+
+            return res.json({ token })
+        } catch (error: any) {
+            return res.status(401).json({ message: "Invalid refresh token" })
         }
     }
 

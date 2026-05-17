@@ -54,6 +54,7 @@ export const LoginForm = ({ swapFowmType }: IProps) => {
                 }
                 
                 window.localStorage.setItem("token", result.data.token)
+                window.localStorage.setItem("refreshToken", result.data.refreshToken)
                 setIsAuth(true)
                 
                 const userInfo = await getUserInfo(result.data.token)
