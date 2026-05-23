@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Background circle -->
+  <circle cx="32" cy="32" r="32" fill="#1a1a2e"/>
+  <!-- Film strip body -->
+  <rect x="12" y="20" width="40" height="24" rx="3" fill="#e94560"/>
+  <!-- Film sprocket holes left -->
+  <rect x="12" y="22" width="5" height="4" rx="1" fill="#1a1a2e"/>
+  <rect x="12" y="29" width="5" height="4" rx="1" fill="#1a1a2e"/>
+  <rect x="12" y="36" width="5" height="4" rx="1" fill="#1a1a2e"/>
+  <!-- Film sprocket holes right -->
+  <rect x="47" y="22" width="5" height="4" rx="1" fill="#1a1a2e"/>
+  <rect x="47" y="29" width="5" height="4" rx="1" fill="#1a1a2e"/>
+  <rect x="47" y="36" width="5" height="4" rx="1" fill="#1a1a2e"/>
+  <!-- Play button -->
+  <polygon points="27,26 27,38 40,32" fill="white"/>
+</svg>
