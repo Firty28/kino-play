@@ -1,8 +1,20 @@
-import type { Room, StatsPlayerMessage, TimerPlayserMessage } from "../types.ts";
+import type { Room, StatsPlayerMessage, TimerPlayserMessage, SeekMessage } from "../types.ts";
 import { WebSocket } from "ws";
 import { rooms } from "../websocket.ts";
 
 
+
+export function handleSeekPlayer(userData: SeekMessage, ws: WebSocket) {
+    const { idRoom, seekTime } = userData.payload;
+    const room = rooms[idRoom];
+    if (!room) return;
+
+    room.forEach(u => {
+        if (u.ws !== ws && u.ws.readyState === WebSocket.OPEN) {
+            u.ws.send(JSON.stringify({ type: "SEEK_STATE", seekTime }));
+        }
+    });
+}
 
 export function updatePlayBackPlayer(userData: StatsPlayerMessage, ws: WebSocket) {
     rooms[userData.payload.idRoom]?.forEach((item) => {

@@ -8,7 +8,7 @@ interface IProps {
 
 
 export function UsersInRoom({ users }: IProps) {
-    
+
     return (
         <div className={styles.usersList}>
             {users.map((user) => (
@@ -16,6 +16,7 @@ export function UsersInRoom({ users }: IProps) {
                     <div className={styles.userItem}>
                         {user.name.charAt(0).toUpperCase()}
                     </div>
+
                     <div className={styles.timer}>{formatTime(user.time)}</div>
                 </div>
             ))}

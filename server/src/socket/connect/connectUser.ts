@@ -15,10 +15,10 @@ export function connectHost(userData: CreateRoomMessage, ws: WebSocket) {
         const user = currentRoom?.find(u => u.userEmail === userData.payload.email)!
         user.ws = ws
     } else {
-        currentRoom?.push({ userName: userData.payload.name, userEmail: userData.payload.email, ws })
+        currentRoom?.push({ userName: userData.payload.name, userEmail: userData.payload.email, isHost: true, ws })
     }
 
-    const roomClient = currentRoom?.map(item => ({ userName: item.userName, userEmail: item.userEmail }))
+    const roomClient = currentRoom?.map(item => ({ userName: item.userName, userEmail: item.userEmail, isHost: item.isHost }))
     return { room, roomClient }
 }
 
@@ -32,9 +32,9 @@ export function connetViewe(userData: ConnectRoomMessage, ws: WebSocket) {
         const user = currentRoom?.find(u => u.userEmail === userData.payload.email)!
         user.ws = ws
     } else {
-        currentRoom?.push({ userName: userData.payload.name, userEmail: userData.payload.email, ws })
+        currentRoom?.push({ userName: userData.payload.name, userEmail: userData.payload.email, isHost: false, ws })
     }
-    const roomClient = currentRoom?.map((item) => ({ userName: item.userName, userEmail: item.userEmail }))
+    const roomClient = currentRoom?.map((item) => ({ userName: item.userName, userEmail: item.userEmail, isHost: item.isHost }))
 
     currentRoom?.forEach( item => {
         if (item.ws !== ws && item.ws.readyState === WebSocket.OPEN) {

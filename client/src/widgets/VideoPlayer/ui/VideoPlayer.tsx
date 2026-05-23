@@ -1,10 +1,16 @@
-import { playbackStateWS, timerStateWS } from "@/shared/api";
+import { playbackStateWS, seekStateWS, timerStateWS } from "@/shared/api";
 import { useAuthStore } from "@/shared/store/useAuthStore";
 import { usePlayerStore } from "@/shared/store/usePlayerStore";
 import { useRoomStore } from "@/shared/store/useRoomStore";
 import { useEffect, useRef } from "react";
 
-export const VideoPlayer = ({ src }: { src: string }) => {
+interface VideoPlayerProps {
+    src: string
+    isHost: boolean
+    remoteSeek: number | null
+}
+
+export const VideoPlayer = ({ src, isHost, remoteSeek }: VideoPlayerProps) => {
 
     const userEmail = useAuthStore(state => state.userEmail)
     const roomId = useRoomStore(state => state.idRoom)
@@ -36,19 +42,22 @@ export const VideoPlayer = ({ src }: { src: string }) => {
                     }
                     break
 
-                case "player:currentTime":
-
+                case "player:currentTime": {
                     const time = Math.floor(message.data.time)
 
                     if (time !== timerRef.current) {
+                        const isSeeked = Math.abs(time - timerRef.current) > 2
                         timerRef.current = time
 
                         setTimer(time)
                         timerStateWS(time, userEmail, roomId)
-                    }
 
-                    
+                        if (isHost && isSeeked) {
+                            seekStateWS(time, userEmail, roomId)
+                        }
+                    }
                     break
+                }
             }
 
         }
@@ -68,16 +77,14 @@ export const VideoPlayer = ({ src }: { src: string }) => {
         }
     }, [statusPlayback])
 
-    // useEffect(() => {
-    //     if (player.current) {
-    //         player.current.contentWindow?.postMessage(JSON.stringify({
-    //             type: `player:setCurrentTime`,
-    //             data: {
-    //                 time: timer
-    //             }
-    //         }), "*")
-    //     }
-    // }, [timer])
+    useEffect(() => {
+        if (!isHost && remoteSeek !== null && player.current) {
+            player.current.contentWindow?.postMessage(JSON.stringify({
+                type: "player:setCurrentTime",
+                data: { time: remoteSeek }
+            }), "*")
+        }
+    }, [remoteSeek])
 
     return (
         <iframe

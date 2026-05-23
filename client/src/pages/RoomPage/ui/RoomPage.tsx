@@ -29,11 +29,13 @@ export const RoomPage = () => {
     const { userName, userEmail } = useAuthStore(
         useShallow(s => ({ userName: s.userName, userEmail: s.userEmail }))
     )
+    const isHost = location.state?.role === "host"
     const [filmID, setFilmID] = useState<string | null>(null)
     const [chatMessages, setChatMessages] = useState<ChatMessage[]>([])
     const [chatInput, setChatInput] = useState("")
     const chatListRef = useRef<HTMLDivElement | null>(null)
     const [clickIniveStatus, setClickInviteStatus] = useState(false)
+    const [remoteSeek, setRemoteSeek] = useState<number | null>(null)
     
     useLayoutEffect(() => {
         if (!userName || !userEmail) return
@@ -45,12 +47,15 @@ export const RoomPage = () => {
         
         console.log("BABABBA")
         
-        const updateUsers = (incoming: { userName: string; userEmail: string }[]) => {
+        const updateUsers = (incoming: { userName: string; userEmail: string; isHost: boolean }[]) => {
             setUsers(prev => {
-                const newUnique = incoming
-                    .filter(u => !prev.some(p => p.email === u.userEmail))
-                    .map(u => ({ name: u.userName, email: u.userEmail, time: 0 }))
-                return [...prev, ...newUnique]
+                const merged = incoming.map(u => {
+                    const existing = prev.find(p => p.email === u.userEmail)
+                    return existing
+                        ? { ...existing, isHost: u.isHost }
+                        : { name: u.userName, email: u.userEmail, time: 0, isHost: u.isHost }
+                })
+                return merged
             })
         }
 
@@ -95,9 +100,7 @@ export const RoomPage = () => {
                         updateUsers(data.users)
                         break;
                     case "USER_LEFT":
-                        setUsers(prev =>
-                            prev.filter(p => data.users.some(u => u.userEmail === p.email))
-                        )
+                        updateUsers(data.users)
                         break;
                     case "PLAYBACK_STATE":
                         if (data.player === 'playing') {
@@ -108,8 +111,9 @@ export const RoomPage = () => {
                         break
                     case "TIMER_STATE":
                         setUsers(prev => applyTimers(prev, data.data))
-                        
-                        
+                        break
+                    case "SEEK_STATE":
+                        setRemoteSeek(data.seekTime)
                         break
                     case "CHAT_MESSAGE":
                         setChatMessages(prev => [...prev, data.message])
@@ -157,7 +161,7 @@ export const RoomPage = () => {
         <div className={styles.wrapper}>
             <div className={styles.playerArea}>
                 <div className={styles.player}>
-                    {filmID ? <VideoPlayer src={filmID} /> : <p>Не удалось загрузить видео</p>}
+                    {filmID ? <VideoPlayer src={filmID} isHost={isHost} remoteSeek={remoteSeek} /> : <p>Не удалось загрузить видео</p>}
                 </div>
             </div>
 

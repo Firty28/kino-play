@@ -1,7 +1,7 @@
 import { WebSocket, WebSocketServer } from "ws"; 
 import { type Room, type WSMessage, WSMessageSchema } from "./types.ts"
 import { connectHost, connetViewe } from "./connect/connectUser.ts";
-import { updatePlayBackPlayer, updateTimePlayer } from "./player/playerStats.ts";
+import { updatePlayBackPlayer, updateTimePlayer, handleSeekPlayer } from "./player/playerStats.ts";
 import { handleChatMessage } from "./chat/chatMessage.ts";
 import { Server } from "http";
 
@@ -61,6 +61,9 @@ function messageWS(message: WebSocket.RawData, ws: WebSocket) {
             case "TIMER_STATE":
                 updateTimePlayer(data, ws)
                 break
+            case "SEEK_STATE":
+                handleSeekPlayer(data, ws)
+                break
             case "CHAT_MESSAGE":
                 handleChatMessage(data)
                 break
@@ -88,7 +91,7 @@ function closeConnectWS(ws: WebSocket) {
             if (item.ws.readyState === WebSocket.OPEN) {
                 item.ws.send(JSON.stringify({
                     type: "USER_LEFT",
-                    users: rooms[id]?.map(u => ({ userName: u.userName, userEmail: u.userEmail }))
+                    users: rooms[id]?.map(u => ({ userName: u.userName, userEmail: u.userEmail, isHost: u.isHost }))
                 }))
             }
         })

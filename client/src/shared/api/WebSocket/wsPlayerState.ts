@@ -32,3 +32,18 @@ export function timerStateWS(timer: number, userEmail: string, idRoom: number) {
         }))
     }
 }
+
+export function seekStateWS(seekTime: number, userEmail: string, idRoom: number) {
+    const ws = getWs()
+
+    if (ws) {
+        ws.send(JSON.stringify({
+            type: "SEEK_STATE",
+            payload: {
+                userEmail,
+                idRoom,
+                seekTime
+            }
+        }))
+    }
+}

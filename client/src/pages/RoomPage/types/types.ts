@@ -5,6 +5,7 @@ export interface User {
     email: string,
     name: string,
     time: number,
+    isHost: boolean,
 }
 
 export interface ChatMessage {
@@ -15,33 +16,24 @@ export interface ChatMessage {
     sentAt: string,
 }
 
+const userInRoom = z.object({
+    userName: z.string(),
+    userEmail: z.string(),
+    isHost: z.boolean(),
+})
+
 export const WSMessageShema = z.discriminatedUnion("type", [
     z.object({
         type: z.literal("CREATE_ROOM"),
-        users: z.array(
-            z.object({
-                userName: z.string(),
-                userEmail: z.string(),
-            })
-        )
+        users: z.array(userInRoom)
     }),
     z.object({
         type: z.literal("CONNECT_ROOM"),
-        users: z.array(
-            z.object({
-                userName: z.string(),
-                userEmail: z.string()
-            })
-        )
+        users: z.array(userInRoom)
     }),
     z.object({
         type: z.literal("USER_LEFT"),
-        users: z.array(
-            z.object({
-                userName: z.string(),
-                userEmail: z.string()
-            })
-        )
+        users: z.array(userInRoom)
     }),
      z.object({
          type: z.literal("PLAYBACK_STATE"),
@@ -57,6 +49,10 @@ export const WSMessageShema = z.discriminatedUnion("type", [
         )
     }),
     z.object({
+        type: z.literal("SEEK_STATE"),
+        seekTime: z.number()
+    }),
+    z.object({
         type: z.literal("CHAT_MESSAGE"),
         message: z.object({
             id: z.string(),
@@ -66,5 +62,5 @@ export const WSMessageShema = z.discriminatedUnion("type", [
             sentAt: z.string(),
         })
     }),
-     
+
 ])
