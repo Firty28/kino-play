@@ -18,38 +18,33 @@ export const SelectKino = () => {
     const [filmData, setFilmData] = useState<IFilmData>({
         filmUrl: ""
     })
+    const [isLoading, setIsLoading] = useState(false)
     const navigate = useNavigate()
 
     async function createRoom(e: React.MouseEvent<HTMLElement>) {
         e.preventDefault()
         const filmName = getRutubeId(filmData.filmUrl)
-        if (!filmName) {
-            return   
+        if (!filmName || isLoading) return
+
+        setIsLoading(true)
+        try {
+            const responseRoomApi = await createRoomApi({
+                name: filmName,
+                filmUrl: filmData.filmUrl,
+                inviteCode: String(Math.trunc(Math.random() * 1_000_000)),
+                isPrivate: false
+            })
+            if (responseRoomApi?.status === 201) {
+                setFilmData({ filmUrl: "" })
+                RoomStore.setIdRoom(responseRoomApi.data.id)
+                RoomStore.setInviteCode(responseRoomApi.data.invite_code)
+                RoomStore.setFilmUrl(responseRoomApi.data.film_url)
+                RoomStore.setName(responseRoomApi.data.name)
+                navigate(`/room/${responseRoomApi.data.invite_code}`, { state: { role: "host" } })
+            }
+        } finally {
+            setIsLoading(false)
         }
-
-        const responseRoomApi = await createRoomApi({ 
-            name: filmName,
-            filmUrl: filmData.filmUrl,
-            inviteCode: String(Math.trunc(Math.random() * 1_000_000)),
-            isPrivate: false
-         })
-         if (responseRoomApi?.status === 201) {
-            setFilmData({ filmUrl: ""})
-
-            RoomStore.setIdRoom(responseRoomApi.data.id)
-            RoomStore.setInviteCode(responseRoomApi.data.invite_code)
-            RoomStore.setFilmUrl(responseRoomApi.data.film_url)
-            RoomStore.setName(responseRoomApi.data.name)
-
-            navigate(`/room/${responseRoomApi.data.invite_code}`, { state: { role: "host" } })
-            console.log("Film created!", responseRoomApi);
-         } else {
-            console.log("Error film create", responseRoomApi);
-            
-         }
-
-
-
     }
 
     return (
@@ -75,8 +70,8 @@ export const SelectKino = () => {
                     <label className={styles.label}>URL</label>
                     <input className={styles.input} type="text" placeholder="Введите URL" onChange={(e) => setFilmData({ ...filmData, filmUrl: e.target.value })} value={filmData.filmUrl}/>
 
-                    <button className={styles.button} type="submit" onClick={(e) => createRoom(e)}>
-                        Создать
+                    <button className={styles.button} type="submit" onClick={(e) => createRoom(e)} disabled={isLoading}>
+                        {isLoading ? <span className={styles.spinner} /> : "Создать"}
                     </button>
                 </form>
             </div>

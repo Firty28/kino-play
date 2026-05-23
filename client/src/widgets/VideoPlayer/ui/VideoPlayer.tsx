@@ -8,9 +8,10 @@ interface VideoPlayerProps {
     src: string
     isHost: boolean
     remoteSeek: number | null
+    onLoad?: () => void
 }
 
-export const VideoPlayer = ({ src, isHost, remoteSeek }: VideoPlayerProps) => {
+export const VideoPlayer = ({ src, isHost, remoteSeek, onLoad }: VideoPlayerProps) => {
 
     const userEmail = useAuthStore(state => state.userEmail)
     const roomId = useRoomStore(state => state.idRoom)
@@ -96,6 +97,7 @@ export const VideoPlayer = ({ src, isHost, remoteSeek }: VideoPlayerProps) => {
             frameBorder="0"
             allowFullScreen
             title="Rutube Player"
+            onLoad={onLoad}
         />
     )
 }

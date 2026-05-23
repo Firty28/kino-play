@@ -36,6 +36,7 @@ export const RoomPage = () => {
     const chatListRef = useRef<HTMLDivElement | null>(null)
     const [clickIniveStatus, setClickInviteStatus] = useState(false)
     const [remoteSeek, setRemoteSeek] = useState<number | null>(null)
+    const [isPlayerLoading, setIsPlayerLoading] = useState(true)
     
     useLayoutEffect(() => {
         if (!userName || !userEmail) return
@@ -161,7 +162,23 @@ export const RoomPage = () => {
         <div className={styles.wrapper}>
             <div className={styles.playerArea}>
                 <div className={styles.player}>
-                    {filmID ? <VideoPlayer src={filmID} isHost={isHost} remoteSeek={remoteSeek} /> : <p>Не удалось загрузить видео</p>}
+                    {filmID ? (
+                        <>
+                            {isPlayerLoading && (
+                                <div className={styles.playerLoader}>
+                                    <span className={styles.playerSpinner} />
+                                </div>
+                            )}
+                            <VideoPlayer
+                                src={filmID}
+                                isHost={isHost}
+                                remoteSeek={remoteSeek}
+                                onLoad={() => setIsPlayerLoading(false)}
+                            />
+                        </>
+                    ) : (
+                        <p>Не удалось загрузить видео</p>
+                    )}
                 </div>
             </div>
 
