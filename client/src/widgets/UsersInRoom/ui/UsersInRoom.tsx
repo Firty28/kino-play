@@ -13,7 +13,7 @@ export function UsersInRoom({ users }: IProps) {
         <div className={styles.usersList}>
             {users.map((user) => (
                 <div className={styles.userItemWrapper} key={user.email}>
-                    <div className={styles.userItem}>
+                    <div className={`${styles.userItem} ${user.isHost ? styles.host : ""}`}>
                         {user.name.charAt(0).toUpperCase()}
                     </div>
 

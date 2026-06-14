@@ -77,14 +77,21 @@ function closeConnectWS(ws: WebSocket) {
     Object.keys(rooms).forEach((roomId) => {
         const id = Number(roomId)
         const currentRoom = rooms[id]
-    
-        if (!currentRoom) return 
+
+        if (!currentRoom) return
+
+        const leavingUser = currentRoom.find(u => u.ws === ws)
 
         rooms[id] = currentRoom.filter(u => u.ws !== ws)
 
         if (rooms[id].length === 0) {
             delete rooms[id]
             return
+        }
+
+        if (leavingUser?.isHost) {
+            const newHost = rooms[id][rooms[id].length - 1]
+            if (newHost) newHost.isHost = true
         }
 
         rooms[id].forEach(item => {

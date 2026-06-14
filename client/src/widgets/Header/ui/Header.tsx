@@ -22,6 +22,7 @@ export function Header() {
         <header className={styles.header}>
 
             <div className={styles.logo}>
+                <img src="/favicon.svg" alt="KinoPlay" className={styles.logoIcon} />
                 KinoPlay
             </div>
             {isAuth ? <Profile name={userName} avatarUrl={""} /> : <button className={styles.loginButton} onClick={handleOpen}> Войти </button>}

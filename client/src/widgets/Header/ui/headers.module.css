@@ -15,10 +15,19 @@
 }
 
 .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
     font-size: 22px;
     font-weight: 600;
     cursor: pointer;
     color: var(--color-text);
+}
+
+.logoIcon {
+    width: 32px;
+    height: 32px;
 }
 
 .loginButton {

@@ -29,6 +29,12 @@
     width: 50px;
     aspect-ratio: 1/1;
     border-radius: 50%;
+    border: 3px solid transparent;
+}
+
+.host {
+    border-color: #8b5cf6;
+    box-shadow: 0 0 6px rgba(139, 92, 246, 0.6);
 }
 
 
