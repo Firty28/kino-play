@@ -2,6 +2,7 @@ import { useState, type ChangeEvent } from "react";
 import styles from "./registerForm.module.css"
 import { registerUserApi } from "@/shared/api";
 import { useAuthStore } from "@/shared/store/useAuthStore";
+import { isValidEmail, getPasswordError } from "@/shared/lib";
 
 interface IProps {
     swapFowmType: () => void
@@ -37,20 +38,32 @@ export const RegisterForm = ({ swapFowmType }: IProps) => {
 
     const sendData = async (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault()
+        setError("")
+
+        if (userData.name === "" || userData.email === "" || userData.password === "") {
+            setError("Заполните все поля")
+            return
+        }
+
+        if (!isValidEmail(userData.email)) {
+            setError("Введите корректный email")
+            return
+        }
+
+        const passwordError = getPasswordError(userData.password)
+        if (passwordError) {
+            setError(passwordError)
+            return
+        }
+
+        if (userData.password !== password) {
+            setError("Пароли не совпадают")
+            return
+        }
+
         try {
             const result = await registerUserApi(userData)
             console.log(result);
-
-            if (userData.name === "" || userData.email === "" || userData.password === "") {
-                setError("Заполните все поля")
-                return
-            }
-            
-
-            if (userData.password !== password) {
-                setError("Пароли не совпадают")
-                return
-            }
 
             if (result?.status == 201) {
                 if (result?.data.name) {

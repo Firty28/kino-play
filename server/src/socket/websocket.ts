@@ -9,6 +9,12 @@ import { Server } from "http";
 const clients: WebSocket[] = []
 export const rooms: Room = {}
 
+// Время, в течение которого отключившийся пользователь
+// может переподключиться (например, при обновлении страницы)
+// без удаления из комнаты и переназначения хоста
+const RECONNECT_GRACE_MS = 5000
+export const pendingDisconnects = new Map<string, NodeJS.Timeout>()
+
 
 export function WebSockerInit(server: Server) {
     const wss = new WebSocketServer({ server, path: "/ws" });
@@ -81,27 +87,49 @@ function closeConnectWS(ws: WebSocket) {
         if (!currentRoom) return
 
         const leavingUser = currentRoom.find(u => u.ws === ws)
+        if (!leavingUser) return
 
-        rooms[id] = currentRoom.filter(u => u.ws !== ws)
+        const key = `${id}:${leavingUser.userEmail}`
 
-        if (rooms[id].length === 0) {
-            delete rooms[id]
-            return
+        // Не убираем пользователя сразу — даём шанс переподключиться
+        // (например, после обновления страницы)
+        const timeout = setTimeout(() => {
+            pendingDisconnects.delete(key)
+            removeUserFromRoom(id, leavingUser.userEmail, ws)
+        }, RECONNECT_GRACE_MS)
+
+        pendingDisconnects.set(key, timeout)
+    })
+}
+
+function removeUserFromRoom(id: number, userEmail: string, ws: WebSocket) {
+    const currentRoom = rooms[id]
+    if (!currentRoom) return
+
+    const leavingUser = currentRoom.find(u => u.userEmail === userEmail)
+
+    // Пользователь уже переподключился с новым соединением — не удаляем
+    if (!leavingUser || leavingUser.ws !== ws) return
+
+    rooms[id] = currentRoom.filter(u => u.userEmail !== userEmail)
+
+    if (rooms[id].length === 0) {
+        delete rooms[id]
+        return
+    }
+
+    if (leavingUser.isHost) {
+        const newHost = rooms[id][rooms[id].length - 1]
+        if (newHost) newHost.isHost = true
+    }
+
+    rooms[id].forEach(item => {
+        if (item.ws.readyState === WebSocket.OPEN) {
+            item.ws.send(JSON.stringify({
+                type: "USER_LEFT",
+                users: rooms[id]?.map(u => ({ userName: u.userName, userEmail: u.userEmail, isHost: u.isHost }))
+            }))
         }
-
-        if (leavingUser?.isHost) {
-            const newHost = rooms[id][rooms[id].length - 1]
-            if (newHost) newHost.isHost = true
-        }
-
-        rooms[id].forEach(item => {
-            if (item.ws.readyState === WebSocket.OPEN) {
-                item.ws.send(JSON.stringify({
-                    type: "USER_LEFT",
-                    users: rooms[id]?.map(u => ({ userName: u.userName, userEmail: u.userEmail, isHost: u.isHost }))
-                }))
-            }
-        })
     })
 }
 

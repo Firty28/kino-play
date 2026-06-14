@@ -1,7 +1,8 @@
 import { type Request, type Response } from "express";
 import { UserService, type EditUserType } from "../services/user.service.js";
-import jwt from "jsonwebtoken"; 
+import jwt from "jsonwebtoken";
 import type { NewUserType } from "~/models/user.schema.ts";
+import { isValidEmail, getPasswordError } from "../utils/validation.ts";
 
 const userService = new UserService();
 
@@ -58,7 +59,16 @@ export class UserController {
             if (!name.trim() || !email.trim() || !password.trim()) {
                 return res.status(400).json({ message: "Missing required fields" });
             }
-            
+
+            if (!isValidEmail(email)) {
+                return res.status(400).json({ message: "Invalid email" });
+            }
+
+            const passwordError = getPasswordError(password)
+            if (passwordError) {
+                return res.status(400).json({ message: passwordError });
+            }
+
             const [candidate] = await userService.getUserByEmail(email)
 
             if (candidate) {

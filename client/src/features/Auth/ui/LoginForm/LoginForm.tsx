@@ -4,6 +4,7 @@ import { getUserInfo, loginUserApi } from '@/shared/api'
 import { useModalStore } from '@/shared/store/useModalStore'
 import { useAuthStore } from '@/shared/store/useAuthStore'
 import { useShallow } from 'zustand/shallow'
+import { isValidEmail } from '@/shared/lib'
 
 interface IProps {
     swapFowmType: () => void
@@ -39,6 +40,18 @@ export const LoginForm = ({ swapFowmType }: IProps) => {
     
         const sendData = async (e: React.MouseEvent<HTMLButtonElement>) => {
             e.preventDefault()
+            setError("")
+
+            if (userData.email === "" || userData.password === "") {
+                setError("Заполните все поля")
+                return
+            }
+
+            if (!isValidEmail(userData.email)) {
+                setError("Введите корректный email")
+                return
+            }
+
             try {
                 const result = await loginUserApi(userData.email, userData.password)
                 console.log(result?.data.message);

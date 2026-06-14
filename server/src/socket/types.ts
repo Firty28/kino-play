@@ -67,6 +67,7 @@ export interface Room {
         userName: string,
         userEmail: string,
         isHost: boolean,
-        ws: WebSocket
+        ws: WebSocket,
+        timer?: number
     }[]
 }

@@ -1,6 +1,17 @@
 import type { Room, CreateRoomMessage, ConnectRoomMessage } from "../types.ts";
 import { WebSocket } from "ws";
-import { rooms as room } from "../websocket.ts";
+import { rooms as room, pendingDisconnects } from "../websocket.ts";
+
+
+function cancelPendingDisconnect(idRoom: number, email: string) {
+    const key = `${idRoom}:${email}`
+    const timeout = pendingDisconnects.get(key)
+
+    if (timeout) {
+        clearTimeout(timeout)
+        pendingDisconnects.delete(key)
+    }
+}
 
 
 export function connectHost(userData: CreateRoomMessage, ws: WebSocket) {
@@ -14,6 +25,7 @@ export function connectHost(userData: CreateRoomMessage, ws: WebSocket) {
     if (userExists) {
         const user = currentRoom?.find(u => u.userEmail === userData.payload.email)!
         user.ws = ws
+        cancelPendingDisconnect(userData.payload.idRoom, userData.payload.email)
     } else {
         currentRoom?.push({ userName: userData.payload.name, userEmail: userData.payload.email, isHost: true, ws })
     }
@@ -31,6 +43,7 @@ export function connetViewe(userData: ConnectRoomMessage, ws: WebSocket) {
     if (userIsAdded) {
         const user = currentRoom?.find(u => u.userEmail === userData.payload.email)!
         user.ws = ws
+        cancelPendingDisconnect(userData.payload.idRoom, userData.payload.email)
     } else {
         currentRoom?.push({ userName: userData.payload.name, userEmail: userData.payload.email, isHost: false, ws })
     }

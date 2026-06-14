@@ -38,15 +38,16 @@ export function updateTimePlayer(userData: TimerPlayserMessage, ws: WebSocket) {
 
     if (user) {
         // обновляем таймер
-        (user as any).timer = timer;
+        user.timer = timer;
     } else {
         // добавляем нового пользователя с таймером
         room.push({
-            ...userData.payload, // userEmail, idRoom
-            userName: userData.payload.userEmail, // можно поставить email как временное имя
+            userName: userEmail, // можно поставить email как временное имя
+            userEmail,
+            isHost: false,
             ws,
             timer
-        } as any);
+        });
     }
 
     // Отправляем всем пользователям комнаты список остальных с их таймером
@@ -56,7 +57,7 @@ export function updateTimePlayer(userData: TimerPlayserMessage, ws: WebSocket) {
                 .filter(o => o.ws !== u.ws)
                 .map(o => ({
                     userEmail: o.userEmail,
-                    timer: (o as any).timer || 0
+                    timer: o.timer || 0
                 }));
 
             u.ws.send(JSON.stringify({
@@ -66,3 +67,27 @@ export function updateTimePlayer(userData: TimerPlayserMessage, ws: WebSocket) {
         }
     });
 }
+
+const SYNC_CHECK_INTERVAL_MS = 5000;
+const MAX_DRIFT_SECONDS = 120;
+
+// Периодически проверяем расхождение времени просмотра у участников
+// с хостом и принудительно синхронизируем тех, кто отстал/обогнал слишком сильно
+setInterval(() => {
+    (Object.values(rooms) as Room[number][]).forEach(room => {
+        const host = room.find(u => u.isHost);
+        if (!host || host.timer === undefined) return;
+
+        room.forEach(u => {
+            if (u.isHost || u.timer === undefined) return;
+            if (Math.abs(u.timer - host.timer!) <= MAX_DRIFT_SECONDS) return;
+            if (u.ws.readyState !== WebSocket.OPEN) return;
+
+            u.ws.send(JSON.stringify({
+                type: "SEEK_STATE",
+                seekTime: host.timer
+            }));
+            u.timer = host.timer;
+        });
+    });
+}, SYNC_CHECK_INTERVAL_MS);
