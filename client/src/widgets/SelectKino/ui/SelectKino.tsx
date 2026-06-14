@@ -3,7 +3,7 @@ import styles from "./selectKino.module.css"
 import { createRoomApi } from "@/shared/api/Room/createRoom";
 import { useNavigate } from "react-router-dom";
 import { useRoomStore } from "@/shared/store/useRoomStore";
-import { getRutubeId } from "@/shared/lib";
+import { getRutubeId, isRutubeUrl } from "@/shared/lib";
 import rutubeLogo from "@/shared/assets/Icon_RUTUBE_dark_color.svg"
 
 
@@ -19,12 +19,30 @@ export const SelectKino = () => {
         filmUrl: ""
     })
     const [isLoading, setIsLoading] = useState(false)
+    const [error, setError] = useState("")
     const navigate = useNavigate()
 
     async function createRoom(e: React.MouseEvent<HTMLElement>) {
         e.preventDefault()
+        setError("")
+
+        if (isLoading) return
+
+        if (!filmData.filmUrl.trim()) {
+            setError("Введите ссылку на видео")
+            return
+        }
+
+        if (!isRutubeUrl(filmData.filmUrl)) {
+            setError("Ссылка должна быть на видео с RUTUBE")
+            return
+        }
+
         const filmName = getRutubeId(filmData.filmUrl)
-        if (!filmName || isLoading) return
+        if (!filmName) {
+            setError("Не удалось распознать ссылку на видео")
+            return
+        }
 
         setIsLoading(true)
         try {
@@ -52,6 +70,8 @@ export const SelectKino = () => {
             
             <div className={styles.container}>
                 <h2>Создать комнату</h2>
+
+                {error && <label style={{ color: "red", textAlign: "center", marginBottom: "10px", display: "block" }}>{error}</label>}
 
                 <form className={styles.form}>
                     <div className={styles.text}>

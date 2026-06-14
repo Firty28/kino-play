@@ -12,7 +12,7 @@ export const rooms: Room = {}
 // Время, в течение которого отключившийся пользователь
 // может переподключиться (например, при обновлении страницы)
 // без удаления из комнаты и переназначения хоста
-const RECONNECT_GRACE_MS = 5000
+const RECONNECT_GRACE_MS = 10000
 export const pendingDisconnects = new Map<string, NodeJS.Timeout>()
 
 

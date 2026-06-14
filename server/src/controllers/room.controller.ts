@@ -1,6 +1,7 @@
 import { type Request, type Response } from "express";
 import { RoomService } from "~/services/room.service.ts";
-import { RoomParticipantsService } from "~/services/roomParticipants.service.ts"; 
+import { RoomParticipantsService } from "~/services/roomParticipants.service.ts";
+import { isRutubeUrl } from "~/utils/validation.ts";
 
 const roomService = new RoomService()
 const roomParticipantService = new RoomParticipantsService()
@@ -18,6 +19,12 @@ export class RoomController {
             if (!invite_code || !name || !film_url) {
                 return res.status(400).json({
                     message: 'invite_code, name and film_url are required'
+                });
+            }
+
+            if (!isRutubeUrl(film_url)) {
+                return res.status(400).json({
+                    message: 'film_url must be a valid RUTUBE video link'
                 });
             }
 
@@ -100,6 +107,12 @@ export class RoomController {
             if (!name || !film_url || is_private === undefined) {
                 return res.status(400).json({
                     message: 'name, film_url and is_private are required'
+                });
+            }
+
+            if (!isRutubeUrl(film_url)) {
+                return res.status(400).json({
+                    message: 'film_url must be a valid RUTUBE video link'
                 });
             }
 
