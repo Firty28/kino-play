@@ -2,6 +2,8 @@ import { useState, type ChangeEvent } from "react";
 import styles from "./registerForm.module.css"
 import { registerUserApi } from "@/shared/api";
 import { useAuthStore } from "@/shared/store/useAuthStore";
+import { useModalStore } from "@/shared/store/useModalStore";
+import { useShallow } from "zustand/shallow";
 import { isValidEmail, getPasswordError } from "@/shared/lib";
 
 interface IProps {
@@ -26,7 +28,10 @@ export const RegisterForm = ({ swapFowmType }: IProps) => {
         password: '',
     })
     const [error, setError] = useState("")
-    const setUserName = useAuthStore( state => state.setUserName )
+    const { setIsAuth, setUserName, setUserEmail } = useAuthStore(
+        useShallow(s => ({ setIsAuth: s.setIsAuth, setUserName: s.setUserName, setUserEmail: s.setUserEmail }))
+    )
+    const closeModal = useModalStore(state => state.closeModal)
 
     const handlerChange = (e: ChangeEvent<HTMLInputElement>, input: "name" | "password" | "email") => {
         setError("")
@@ -67,8 +72,12 @@ export const RegisterForm = ({ swapFowmType }: IProps) => {
 
             if (result?.status == 201) {
                 if (result?.data.name) {
-                    setUserName(result?.data.name)
-                    swapFowmType()
+                    window.localStorage.setItem("token", result.data.token)
+                    window.localStorage.setItem("refreshToken", result.data.refreshToken)
+                    setUserName(result.data.name)
+                    setUserEmail(result.data.email)
+                    setIsAuth(true)
+                    closeModal()
                 }
             } else if (result?.status == 400) {
                 setError("Такой пользователь уже существует")

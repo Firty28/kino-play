@@ -79,7 +79,15 @@ export class UserController {
             const userInfo: NewUserType = { name, email, password, avatar_url }
 
             const user = await userService.createUser(userInfo);
-            res.status(201).json(user);
+
+            if (!user) {
+                return res.status(500).json({ message: "Failed to create user" });
+            }
+
+            const token = generateAccessToken(user.id, user.email, user.name)
+            const refreshToken = generateRefreshToken(user.id)
+
+            res.status(201).json({ ...user, token, refreshToken });
         } catch (error: any) {
             console.error("UserController create error:", error);
             res.status(500).json({ message: "Failed to create user", error: error.message });
