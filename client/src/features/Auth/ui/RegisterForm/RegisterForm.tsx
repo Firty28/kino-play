@@ -5,6 +5,7 @@ import { useAuthStore } from "@/shared/store/useAuthStore";
 import { useModalStore } from "@/shared/store/useModalStore";
 import { useShallow } from "zustand/shallow";
 import { isValidEmail, getPasswordError } from "@/shared/lib";
+import { PasswordInput } from "@/shared/ui";
 
 interface IProps {
     swapFowmType: () => void
@@ -113,20 +114,18 @@ export const RegisterForm = ({ swapFowmType }: IProps) => {
                     type="email"
                 />
 
-                <input
+                <PasswordInput
                     value={userData?.password}
                     onChange={(e) => handlerChange(e, "password")}
                     className={styles.input}
                     placeholder="Пароль"
-                    type="password"
                 />
 
-                <input
+                <PasswordInput
                     className={styles.input}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Повторите пароль"
-                    type="password"
                 />
 
                 <button className={styles.submitButton} onClick={(e) => sendData(e)}>

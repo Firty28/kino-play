@@ -5,6 +5,7 @@ import { useModalStore } from '@/shared/store/useModalStore'
 import { useAuthStore } from '@/shared/store/useAuthStore'
 import { useShallow } from 'zustand/shallow'
 import { isValidEmail } from '@/shared/lib'
+import { PasswordInput } from '@/shared/ui'
 
 interface IProps {
     swapFowmType: () => void
@@ -94,12 +95,11 @@ export const LoginForm = ({ swapFowmType }: IProps) => {
                     type="email"
                 />
 
-                <input
+                <PasswordInput
                     value={userData?.password}
                     onChange={(e) => handlerChange(e, "password")}
                     className={styles.input}
                     placeholder="Пароль"
-                    type="password"
                 />
 {/* 
                 <div className={styles.options}>
