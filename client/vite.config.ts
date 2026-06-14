@@ -18,7 +18,17 @@ export default defineConfig({
   },
   server: {
     host: "0.0.0.0",
-  
+    proxy: {
+      '/api': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ''),
+      },
+      '/ws': {
+        target: 'ws://localhost:3000',
+        ws: true,
+      },
+    },
   },
   preview: {
     host: "0.0.0.0"
